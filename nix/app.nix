@@ -7,6 +7,7 @@
   description = "Budgets, monthly transactions and reports, synced through your own server";
   module_description = "a web app for budgets and monthly transactions that its devices sync with";
   desktop_comment = "Budgets, monthly transactions and reports";
+  desktop_categories = [ "Office" "Finance" ];
   port = 7740;
   database_file = "budget.db";
   sync_example = "https://budget.example.org/api/";
