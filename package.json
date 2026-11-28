@@ -23,7 +23,8 @@
     "coverage": "vitest run --coverage --config config/vitest.config.ts",
     "lint": "oxlint",
     "hash-password": "node src/server/hash_password.ts",
-    "icons": "x-app-icons"
+    "icons": "x-app-icons",
+    "dist": "npm run build:desktop && electron-builder --linux --publish never --config config/electron-builder.mjs"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.2",
@@ -36,7 +37,7 @@
     "@modelcontextprotocol/server": "^2.4.0",
     "@sqlite.org/sqlite-wasm": "3.53.4-build2",
     "@x-tech-laboratories/halon": "^0.34.0",
-    "@x-tech-laboratories/x-app": "^0.114.1",
+    "@x-tech-laboratories/x-app": "^0.116.0",
     "fastify": "^5.12.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -53,6 +54,7 @@
     "@vitejs/plugin-react": "^6.2.1",
     "@vitest/coverage-v8": "^5.1.2",
     "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.95.0",
