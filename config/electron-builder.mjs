@@ -6,5 +6,6 @@ export default electron_builder_config({
   id: 'x-budget',
   name: 'X-Budget',
   app_id: 'com.xtechlaboratories.xbudget',
-  comment: 'Budgets, monthly transactions and reports'
+  comment: 'Budgets, monthly transactions and reports',
+  categories: ['Office', 'Finance']
 })
