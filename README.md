@@ -114,11 +114,11 @@ before the add-on's 2.0, with one `amount` per row, read that amount as the expe
 
 ## Releases
 
-CI builds the Android app after the tests pass on every push to `main`, kept as the run's `android` artifact. Pushing a
-version tag such as `v1.2.3` also publishes it as a GitHub release, named for the tag, which
-[Obtainium](https://obtainium.imranr.dev/) can follow for updates. The package is signed with the key in the
-repository's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets; without them a
-build stays unsigned and a tag fails rather than publish it.
+Every push to `main` is a release, built once the tests pass: CI builds the Android app, signed with the key in the
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets, and the desktop app's AppImage
+and Flatpak bundle from `config/electron-builder.mjs`, then publishes them as the latest GitHub release
+`v<version>.<run>`, which [Obtainium](https://obtainium.imranr.dev/) follows, each push reading as newer. Without the
+key the Android build fails and nothing is released. `npm run dist` builds the desktop packages locally into `dist/`.
 
 ## NixOS
 
