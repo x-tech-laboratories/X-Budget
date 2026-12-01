@@ -75,6 +75,10 @@ sections. `src/web/budget/common.tsx` holds what they share: the budget this dev
 the first one if it is gone), the month Transactions and Report both show, and amounts formatted in the chosen
 currency.
 
+The Report page declares X-App page dashboards drawn below the month's report (`src/web/budget/report_dashboard.ts`):
+the viewed budget's trend as two data sets, Months (income, spent, balance, on and off budget) and Spending (each
+month's on- and off-budget amounts as rows), and the spending chart as the dashboard each person starts with.
+
 ## Sync
 
 The server and every device run the same store, and each is a peer of the others through X-App `sync_peer`. X-App
