@@ -38,7 +38,8 @@
       "inputs": {
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs",
-        "x-app": "x-app"
+        "x-app": "x-app",
+        "x-webview": "x-webview"
       }
     },
     "systems": {
@@ -58,16 +59,39 @@
     },
     "x-app": {
       "locked": {
-        "lastModified": 1795902993,
-        "narHash": "sha256-wC8RfCAyEam/78yQarpo1SCXoEDKfrHvaG7/cn/ZYuY=",
+        "lastModified": 1796111174,
+        "narHash": "sha256-ZvwRlt6qz9JogcvDfdfTf1MxEeyzGt8OxFgT7FE/z4k=",
         "owner": "x-tech-laboratories",
         "repo": "X-App",
-        "rev": "223f16085a2379804be5fd8d6a32336767466a31",
+        "rev": "01405fed1824d8e45096c5d8f3823bdf259666c8",
         "type": "github"
       },
       "original": {
         "owner": "x-tech-laboratories",
         "repo": "X-App",
+        "type": "github"
+      }
+    },
+    "x-webview": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796110958,
+        "narHash": "sha256-wAIonOhO6ISz33sFQPg5aV9s9JWTTsTyPWiB7/zah4w=",
+        "owner": "x-tech-laboratories",
+        "repo": "X-WebView",
+        "rev": "98e79e03725a427c52e494aaca55068b1c6b4d79",
+        "type": "github"
+      },
+      "original": {
+        "owner": "x-tech-laboratories",
+        "repo": "X-WebView",
         "type": "github"
       }
     }
