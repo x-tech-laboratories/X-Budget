@@ -1,10 +1,11 @@
 // The Report page: one month measured against the plan, on budget and off budget per column, what went off budget,
-// each line's plan beside what moved, the month's income, and the months before it.
+// each line's plan beside what moved, the month's income, and the months before it; the trend's chart is on the page's
+// dashboards below (`report_dashboard.ts`).
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { format_month } from "@x-tech-laboratories/x-app/dates";
-import { Meters, StackedBarChart } from "@x-tech-laboratories/x-app/web/react/charts";
+import { Meters } from "@x-tech-laboratories/x-app/web/react/charts";
 import { PeriodStepper } from "@x-tech-laboratories/x-app/web/react/controls";
 import { Section, Tile, Tiles, Toolbar } from "@x-tech-laboratories/x-app/web/react/layout";
 import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
@@ -151,18 +152,6 @@ function Trend({ trend, money, on_month }: { trend: TrendMonth[]; money: Money; 
   const title = `Last ${trend.length} month${trend.length === 1 ? "" : "s"}`;
   return (
     <Section title={title}>
-      <StackedBarChart
-        title="Spending on and off budget"
-        legend={[["On budget", on_colour], ["Off budget", off_colour]]}
-        format={money.format}
-        stacks={trend.map((entry) => ({
-          label: format_month(entry.month, money.locale || undefined, true),
-          parts: [
-            { label: "on budget", value: entry.on_budget, color: on_colour },
-            { label: "off budget", value: entry.off_budget, color: off_colour },
-          ],
-        }))}
-      />
       <DataTable caption={title} columns={trend_columns(money, on_month)} rows={trend} row_key={(entry) => entry.month} fill_last_column={false} />
     </Section>
   );

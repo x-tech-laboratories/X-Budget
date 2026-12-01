@@ -12,7 +12,9 @@ whenever it can be reached.
   unbudgeted. A transaction can carry both an income and an expense, such as a refund less a fee.
 - **Report:** the month measured against the plan. On budget is every amount that stayed within the limits of its
   line; off budget is every amount that broke them, plus anything unbudgeted. It also lists what went off budget, each
-  line's plan beside what moved, the month's income, and a trend over the months before.
+  line's plan beside what moved, the month's income, and a trend over the months before. Below it are dashboards you
+  arrange yourself, starting with spending on and off budget month by month; add chart cards over the months'
+  income, spending and balance.
 
 - **History:** every change to a line or transaction, on every device, any version restorable and a deleted line
   brought back with the lines deleted along with it.

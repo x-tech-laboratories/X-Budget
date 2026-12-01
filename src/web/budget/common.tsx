@@ -56,10 +56,10 @@ export interface BudgetContext {
   settings: Record<string, unknown>;
 }
 
-const budget_pref = "x-budget-budget";
+export const budget_pref = "x-budget-budget";
 
 // The budget this device views, or the first when the one remembered is gone.
-function chosen_budget(budgets: BudgetSummary[], chosen_id: string): BudgetSummary | undefined {
+export function chosen_budget(budgets: BudgetSummary[], chosen_id: string): BudgetSummary | undefined {
   return budgets.find((budget) => budget.id === chosen_id) ?? budgets[0];
 }
 
