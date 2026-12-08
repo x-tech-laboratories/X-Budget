@@ -3,8 +3,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { useRef, useState } from "react";
-import { CommitInput, NumberField, Select } from "@x-tech-laboratories/x-app/web/react/controls";
+import { useState } from "react";
+import { CommitInput, FileButton, NumberField, Select } from "@x-tech-laboratories/x-app/web/react/controls";
 import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
 import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
@@ -67,13 +67,12 @@ function BudgetRow({ budget }: { budget: BudgetSummary }) {
 // A file always becomes a new budget named after it, so importing never replaces one already here.
 function Budgets() {
   const budgets = use_data((api) => api.list_budgets());
-  const picker = useRef<HTMLInputElement>(null);
   const [busy, set_busy] = useState(false);
 
-  async function import_file(file: File): Promise<void> {
+  async function import_file(text: string, name: string): Promise<void> {
     set_busy(true);
     try {
-      const result = await calls().import_budget(file.name.replace(/\.json$/i, ""), await file.text());
+      const result = await calls().import_budget(name.replace(/\.json$/i, ""), text);
       const skipped = result.skipped > 0 ? ` ${result.skipped} without a date were left out.` : "";
       toast(`Imported ${result.lines} line(s) and ${result.transactions} transaction(s).${skipped}`, { tone: "good" });
     } catch (error) {
@@ -90,19 +89,7 @@ function Budgets() {
           {listed.map((budget) => <BudgetRow key={budget.id} budget={budget} />)}
           <SettingRow label="Add" hint="A JSON file from the Trilium Budget add-on, or one exported here, becomes a new budget.">
             <button type="button" onClick={() => attempt(calls().add_budget("New budget"))}>New budget</button>
-            <input
-              ref={picker}
-              type="file"
-              accept="application/json,.json"
-              aria-label="Budget file"
-              hidden
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                if (file) void import_file(file);
-              }}
-            />
-            <button type="button" disabled={busy} onClick={() => picker.current?.click()}>{busy ? "Importing…" : "Import JSON…"}</button>
+            <FileButton label={busy ? "Importing…" : "Import JSON…"} picker_label="Budget file" accept="application/json,.json" disabled={busy} on_text={(text, name) => void import_file(text, name)} />
           </SettingRow>
         </>
       )}

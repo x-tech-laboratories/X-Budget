@@ -46,4 +46,17 @@ describe("settings", () => {
 
     await waitFor(() => expect(calls.set_setting).toHaveBeenCalledWith("locale", "en-JM"));
   });
+
+  it("imports a budget file as a new budget named after it", async () => {
+    const calls = fake_calls({ locale: "en-US", decimals: 0 }) as unknown as Record<string, ReturnType<typeof vi.fn>>;
+    calls.import_budget = vi.fn(async () => ({ lines: 2, transactions: 1, skipped: 0 }));
+    set_page_api({ host: "web", calls: calls as unknown as Client<BudgetMethods>, device: null, backups: null, on_change: () => () => undefined });
+    render(<SettingsView pages={{ app, pages, general_settings: money_settings }} />);
+
+    const picker = await screen.findByLabelText<HTMLInputElement>("Budget file");
+    expect(picker.hidden).toBe(true);
+    fireEvent.change(picker, { target: { files: [new File(['{"lines":[]}'], "Holiday.json")] } });
+
+    await waitFor(() => expect(calls.import_budget).toHaveBeenCalledWith("Holiday", '{"lines":[]}'));
+  });
 });
