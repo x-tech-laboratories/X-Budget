@@ -7,17 +7,7 @@ import { settings_of } from "@x-tech-laboratories/x-app/settings";
 
 import package_json from "../package.json" with { type: "json" };
 import { budget_feature } from "./shared/budget/store.ts";
-
-// ── Settings ─────────────────────────────────────────────────────────────────
-
-export const money_setting_defaults = {
-  // An ISO 4217 code such as "USD" or "JMD".
-  currency: "USD",
-  // A locale such as "en-US"; empty uses the reader's own.
-  locale: "",
-  // Places amounts are kept and shown with; 0 budgets in whole units.
-  decimals: 2,
-};
+import { money_setting_defaults } from "./shared/settings.ts";
 
 // ── App ──────────────────────────────────────────────────────────────────────
 
