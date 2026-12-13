@@ -4,7 +4,7 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { CommitInput, FileButton, NumberField } from "@x-tech-laboratories/x-app/web/react/controls";
+import { CommitInput, FileButton } from "@x-tech-laboratories/x-app/web/react/controls";
 import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
 import { SettingRows } from "@x-tech-laboratories/x-app/web/react/setting_rows";
@@ -91,30 +91,24 @@ export function plan_settings(props: PageSettingsProps): SettingsSection[] {
 }
 
 export function report_settings({ settings, set_setting }: PageSettingsProps): SettingsSection[] {
-  const months = Number(settings["budget.trend_months"]) || 6;
   return [
     {
       id: "trend",
       heading: "Trend",
       content: (
-        <SettingRow label="Months shown" hint="How many months the trend covers, ending with the month viewed.">
-          <NumberField bare label="Months shown" value={months} min={1} max={36} on_change={(value) => value && value !== months && void set_setting("budget.trend_months", Math.round(value))} />
-        </SettingRow>
+<SettingRows specs={settings_shown} keys={["budget.trend_months"]} settings={settings} set_setting={set_setting} />
       ),
     },
   ];
 }
 
 export function history_settings({ settings, set_setting }: PageSettingsProps): SettingsSection[] {
-  const days = Math.max(0, Math.floor(Number(settings.history_days) || 0));
   return [
     {
       id: "history",
       heading: "History",
       content: (
-        <SettingRow label="Days kept" hint="Changes older than this go, each line and transaction keeping its newest version. 0 keeps everything.">
-          <NumberField bare label="Days kept" value={days} min={0} max={3650} on_change={(value) => value !== null && value !== days && void set_setting("history_days", Math.round(value))} />
-        </SettingRow>
+<SettingRows specs={settings_shown} keys={["history_days"]} settings={settings} set_setting={set_setting} />
       ),
     },
   ];
