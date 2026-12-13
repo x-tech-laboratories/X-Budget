@@ -31,6 +31,9 @@ export const budget_setting_defaults = {
 // ── Shown ────────────────────────────────────────────────────────────────────
 
 const rows: Record<string, { show: SettingShow }> = {
+  decimals: shown("Decimal places", { kind: "number", min: 0, max: 6 }, "Amounts are kept and shown with this many; typing more rounds to it. 0 budgets in whole units."),
+  "budget.trend_months": shown("Months shown", { kind: "number", min: 1, max: 36 }, "How many months the trend covers, ending with the month viewed."),
+  history_days: shown("Days kept", { kind: "number", min: 0, max: 3650 }, "Changes older than this go, each line and transaction keeping its newest version. 0 keeps everything."),
   locale: shown("Locale", { kind: "text", placeholder: "This device's" }, "Such as en-US or en-JM, for how numbers and months are written. Empty uses this device's."),
   "budget.rollup_mode": shown(
     "Parent lines",
@@ -46,7 +49,8 @@ const rows: Record<string, { show: SettingShow }> = {
   ),
 };
 
-const defaults: Record<string, unknown> = { ...money_setting_defaults, ...budget_setting_defaults };
+// X-App keeps a year of history unless the app says otherwise.
+const defaults: Record<string, unknown> = { ...money_setting_defaults, ...budget_setting_defaults, history_days: 365 };
 
 // Each row's spec with its default, which an emptied number goes back to.
 export const settings_shown: Record<string, SettingSpec> = Object.fromEntries(Object.entries(rows).map(([key, row]) => [key, { default: defaults[key], ...row }]));
