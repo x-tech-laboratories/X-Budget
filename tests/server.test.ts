@@ -88,12 +88,15 @@ describe("X-Budget's server", () => {
   it("renames a budget through MCP, reads marked read-only", async () => {
     await start();
     await mcp("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "tests", version: "1" } });
-    const { tools } = (await mcp("tools/list")) as { tools: { name: string; annotations?: { readOnlyHint?: boolean } }[] };
+    const { tools } = (await mcp("tools/list")) as { tools: { name: string }[] };
+    const searched = (await mcp("tools/call", { name: "search_tools", arguments: {} })) as { content: { text: string }[] };
+    const found = (JSON.parse(searched.content[0]!.text) as { tools: { name: string; reads_only: boolean }[] }).tools;
 
-    await mcp("tools/call", { name: "rename_budget", arguments: { id: "main", name: "Household" } });
+    await mcp("tools/call", { name: "run_tool", arguments: { name: "rename_budget", arguments: { id: "main", name: "Household" } } });
 
-    expect(tools.find((tool) => tool.name === "list_budgets")?.annotations?.readOnlyHint).toBe(true);
-    expect(tools.find((tool) => tool.name === "add_budget_line")?.annotations?.readOnlyHint).toBe(false);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["run_read_tool", "run_tool", "search_tools"]);
+    expect(found.find((tool) => tool.name === "list_budgets")?.reads_only).toBe(true);
+    expect(found.find((tool) => tool.name === "add_budget_line")?.reads_only).toBe(false);
     expect((await call("list_budgets", [])).json()).toEqual([expect.objectContaining({ id: "main", name: "Household" })]);
   });
 });
