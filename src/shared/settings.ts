@@ -31,6 +31,8 @@ export const budget_setting_defaults = {
 // ── Shown ────────────────────────────────────────────────────────────────────
 
 const rows: Record<string, { show: SettingShow }> = {
+  // Its choices are named in the locale set, so the page works them out as it draws.
+  currency: shown("Currency", { kind: "select", choices: [] }),
   decimals: shown("Decimal places", { kind: "number", min: 0, max: 6 }, "Amounts are kept and shown with this many; typing more rounds to it. 0 budgets in whole units."),
   "budget.trend_months": shown("Months shown", { kind: "number", min: 1, max: 36 }, "How many months the trend covers, ending with the month viewed."),
   history_days: shown("Days kept", { kind: "number", min: 0, max: 3650 }, "Changes older than this go, each line and transaction keeping its newest version. 0 keeps everything."),
