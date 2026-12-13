@@ -90,7 +90,7 @@ describe("X-Budget's server", () => {
     await mcp("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "tests", version: "1" } });
     const { tools } = (await mcp("tools/list")) as { tools: { name: string }[] };
     const searched = (await mcp("tools/call", { name: "search_tools", arguments: {} })) as { content: { text: string }[] };
-    const found = (JSON.parse(searched.content[0].text) as { tools: { name: string; reads_only: boolean }[] }).tools;
+    const found = (JSON.parse(searched.content[0]!.text) as { tools: { name: string; reads_only: boolean }[] }).tools;
 
     await mcp("tools/call", { name: "run_tool", arguments: { name: "rename_budget", arguments: { id: "main", name: "Household" } } });
 
