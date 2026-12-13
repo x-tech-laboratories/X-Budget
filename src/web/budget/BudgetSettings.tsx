@@ -4,34 +4,18 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { CommitInput, FileButton, NumberField, Select } from "@x-tech-laboratories/x-app/web/react/controls";
+import { CommitInput, FileButton, NumberField } from "@x-tech-laboratories/x-app/web/react/controls";
 import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
+import { SettingRows } from "@x-tech-laboratories/x-app/web/react/setting_rows";
 import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 import { attempt } from "@x-tech-laboratories/x-app/web/react/toasts";
 
-import { is_rollup_mode, type RollupMode } from "../../shared/budget/model.ts";
 import type { BudgetSummary } from "../../shared/budget/store.ts";
+import { settings_shown } from "../../shared/settings.ts";
 import { calls, use_data } from "../api.ts";
 import type { PageSettingsProps } from "@x-tech-laboratories/x-app/app/web/app_page";
-
-// ── Parent totals ────────────────────────────────────────────────────────────
-
-const mode_options: [RollupMode, string][] = [
-  ["computed", "Computed: a parent is the sum of its lines"],
-  ["additive", "Own and lines: a parent's own amounts are added to its lines'"],
-  ["cap", "Cap: a parent is an allocation its lines draw on"],
-];
-
-function ParentTotals({ settings, set_setting }: PageSettingsProps) {
-  const mode = is_rollup_mode(settings["budget.rollup_mode"]) ? settings["budget.rollup_mode"] : "computed";
-  return (
-    <SettingRow label="Parent lines" hint="Applies to income and expense apart, and to the plan and the report alike. Switching reads the same budget a new way; nothing typed changes.">
-      <Select label="Parent lines" bare options={mode_options} value={mode} on_change={(value) => void set_setting("budget.rollup_mode", value)} />
-    </SettingRow>
-  );
-}
 
 // ── Budgets ──────────────────────────────────────────────────────────────────
 
@@ -101,7 +85,7 @@ function Budgets() {
 
 export function plan_settings(props: PageSettingsProps): SettingsSection[] {
   return [
-    { id: "parent-lines", heading: "Parent lines", hint: "How a line with lines under it adds up.", content: <ParentTotals {...props} /> },
+    { id: "parent-lines", heading: "Parent lines", hint: "How a line with lines under it adds up.", content: <SettingRows specs={settings_shown} keys={["budget.rollup_mode"]} settings={props.settings} set_setting={props.set_setting} /> },
     { id: "budgets", heading: "Budgets", hint: "Each budget keeps its own plan and transactions.", content: <Budgets /> },
   ];
 }

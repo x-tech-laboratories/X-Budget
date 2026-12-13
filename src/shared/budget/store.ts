@@ -26,6 +26,7 @@ import {
   type RollupMode,
   type TrendMonth,
 } from "./model.ts";
+import { budget_setting_defaults } from "../settings.ts";
 import { budget_api } from "./api.ts";
 import { budget_histories, line_history, list_recent_versions, transaction_history, type BudgetVersion, type LineVersion, type TransactionVersion } from "./history.ts";
 import { read_trilium_budget, write_trilium_budget } from "./trilium.ts";
@@ -62,14 +63,6 @@ export interface ImportedBudget {
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
-export const budget_setting_defaults = {
-  "budget.rollup_mode": "computed" satisfies RollupMode,
-  // How many months the report's trend shows, ending with the month viewed.
-  "budget.trend_months": 6,
-  "budget.plan_column_order": [] as string[],
-  "budget.plan_hidden_columns": [] as string[],
-  "budget.transaction_hidden_columns": [] as string[],
-};
 
 function rollup_mode_of(database: SqlDatabase): RollupMode {
   const mode = read_setting(database, "budget.rollup_mode") ?? budget_setting_defaults["budget.rollup_mode"];
