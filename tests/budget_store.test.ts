@@ -127,44 +127,49 @@ describe("report", () => {
 });
 
 describe("import and export", () => {
-  it("reads a Trilium budget into a new budget, with old single amounts as expenses and transactions on their rows", () => {
-    const methods = open_methods();
-    const file = JSON.stringify({
-      rows: [{ id: "a", title: "Housing", children: [{ id: "b", title: "Rent", amount: 1200 }] }, { id: "c", title: "Pay", income: 3000 }],
-      transactions: [
-        { id: "t1", date: "2026-08-01", description: "Rent", expense: 1200, rowId: "b" },
-        { id: "t2", date: "2026-08-03", description: "Concert", expense: 85, rowId: null },
-        { id: "t3", date: "", description: "Lost", expense: 1, rowId: null },
-      ],
-    });
-
-    const imported = methods.import_budget("Household", file);
-    expect(imported).toMatchObject({ lines: 3, transactions: 2, skipped: 1 });
-    const plan = methods.get_budget_plan(imported.id);
-    const rent = plan.lines.find((line) => line.title === "Rent")!;
-    expect(rent).toMatchObject({ expense: 1200, income: 0 });
-    expect(plan.lines.find((line) => line.id === rent.parent_id)!.title).toBe("Housing");
-    expect(methods.list_budget_transactions(imported.id, "2026-08").find((transaction) => transaction.description === "Rent")!.line_id).toBe(rent.id);
-  });
-
-  it("writes the add-on's shape and reads it back alike, and refuses what is not a budget", () => {
-    const methods = open_methods();
+  function household(methods: ReturnType<typeof open_methods>) {
     const housing = methods.add_budget_line("main", null);
     methods.update_budget_line(housing, { title: "Housing" });
     const rent = methods.add_budget_line("main", housing);
     methods.update_budget_line(rent, { title: "Rent", expense: 1200 });
-    methods.update_budget_transaction(methods.add_budget_transaction("main", "2026-08-01"), { expense: 1200, line_id: rent, notes: "Paid by transfer." });
+    methods.update_budget_transaction(methods.add_budget_transaction("main", "2026-08-01"), { description: "August rent", expense: 1200, line_id: rent, notes: "Paid by transfer." });
+    methods.update_budget_transaction(methods.add_budget_transaction("main", "2026-08-03"), { description: "Concert", expense: 85 });
+    return { housing, rent };
+  }
+
+  it("writes the whole budget as JSON and reads it back into a new budget alike, refusing what is not one", () => {
+    const methods = open_methods();
+    household(methods);
 
     const exported = JSON.parse(methods.export_budget("main"));
-    expect(exported.rows[0]).toMatchObject({ title: "Housing", children: [{ title: "Rent", expense: 1200, children: [] }] });
-    expect(exported.transactions[0]).toMatchObject({ date: "2026-08-01", expense: 1200, rowId: rent });
+    expect(exported).toMatchObject({ format: "x-budget", version: 1, name: "Budget" });
+    expect(exported.lines).toHaveLength(2);
+    expect(exported.transactions[0]).toMatchObject({ date: "2026-08-01", expense: 1200, notes: "Paid by transfer." });
 
-    const copy = methods.import_budget("Copy", JSON.stringify(exported));
-    expect(methods.get_budget_report(copy.id, "2026-08")).toMatchObject({ on_budget_expense: 1200, off_budget_expense: 0 });
-    expect(methods.list_budget_transactions(copy.id, "2026-08")[0]!.notes).toBe("Paid by transfer.");
+    const copy = methods.import_budget("Copy", JSON.stringify({ ...exported, transactions: [...exported.transactions, { date: "", description: "Lost" }] }));
+    expect(copy).toMatchObject({ lines: 2, transactions: 2, skipped: 1 });
+    const plan = methods.get_budget_plan(copy.id);
+    const rent = plan.lines.find((line) => line.title === "Rent")!;
+    expect(plan.lines.find((line) => line.id === rent.parent_id)!.title).toBe("Housing");
+    expect(methods.list_budget_transactions(copy.id, "2026-08").find((transaction) => transaction.description === "August rent")).toMatchObject({ line_id: rent.id, notes: "Paid by transfer." });
+    expect(methods.get_budget_report(copy.id, "2026-08")).toMatchObject({ on_budget_expense: 1200, off_budget_expense: 85 });
+
     expect(() => methods.import_budget("Bad", "{ nope")).toThrow("not valid JSON");
-    expect(() => methods.import_budget("Bad", '{"rows": 5}')).toThrow('"rows" list');
-    expect(methods.import_budget("Rows", '[{"title": "Solo", "expense": 5}]')).toMatchObject({ lines: 1, transactions: 0 });
-    expect(methods.list_budgets()).toHaveLength(3);
+    expect(() => methods.import_budget("Bad", '{"rows": []}')).toThrow("not an X-Budget budget");
+    expect(() => methods.import_budget("Bad", '{"format": "x-budget", "version": 9, "lines": [], "transactions": []}')).toThrow("newer X-Budget");
+  });
+
+  it("writes transactions as CSV with their line's path and adds a CSV's rows to a budget", () => {
+    const methods = open_methods();
+    const { rent } = household(methods);
+
+    const csv = methods.export_budget_transactions_csv("main");
+    expect(csv.split(/\r?\n/)[0]).toBe("date,description,income,expense,line,notes");
+    expect(csv).toContain("2026-08-01,August rent,0,1200,Housing / Rent,Paid by transfer.");
+
+    const result = methods.import_budget_transactions_csv("main", "date,description,expense,line\n2026-09-02,Rent,1200,housing / rent\n2026-09-05,Bus,3,Nowhere\nsoon,Lost,1,");
+    expect(result).toEqual({ transactions: 2, skipped: 1 });
+    expect(methods.list_budget_transactions("main", "2026-09").map((transaction) => [transaction.description, transaction.expense, transaction.line_id])).toEqual([["Rent", 1200, rent], ["Bus", 3, null]]);
+    expect(() => methods.import_budget_transactions_csv("main", "when,what\n1,2")).toThrow('"date" column');
   });
 });

@@ -30,7 +30,7 @@ import { budget_setting_defaults } from "../settings.ts";
 import { budget_api } from "./api.ts";
 import { transaction_entity } from "./entities.ts";
 import { budget_histories, line_history, list_recent_versions, transaction_history, type BudgetVersion, type LineVersion, type TransactionVersion } from "./history.ts";
-import { read_trilium_budget, write_trilium_budget } from "./trilium.ts";
+import { read_budget_json, read_transactions_csv, write_budget_json, write_transactions_csv } from "./files.ts";
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
 
@@ -102,6 +102,10 @@ function find_line(database: SqlDatabase, id: string): BudgetLine {
 function list_transactions_between(database: SqlDatabase, budget_id: string, first_month: string, last_month: string): BudgetTransaction[] {
   const rows = database.prepare(`SELECT ${transaction_columns} FROM budget_transactions WHERE budget_id = ? AND date >= ? AND date < ? ORDER BY date, rowid`).all(budget_id, `${first_month}-01`, `${shift_month(last_month, 1)}-01`);
   return plain<BudgetTransaction>(rows);
+}
+
+function all_transactions(database: SqlDatabase, budget_id: string): BudgetTransaction[] {
+  return plain<BudgetTransaction>(database.prepare(`SELECT ${transaction_columns} FROM budget_transactions WHERE budget_id = ? ORDER BY date, rowid`).all(budget_id));
 }
 
 function check_budget(database: SqlDatabase, id: string): void {
@@ -281,11 +285,25 @@ export const budget_feature = define_feature({
       return { ...monthly_report(nodes, transactions, month, mode), mode, trend: monthly_trend(nodes, transactions, month, count, mode) };
     },
 
-    // The whole budget in the Trilium add-on's JSON shape.
+    // The whole budget as X-Budget's JSON.
     export_budget: (database: SqlDatabase, budget_id: string): string => {
-      const transactions = plain<BudgetTransaction>(database.prepare(`SELECT ${transaction_columns} FROM budget_transactions WHERE budget_id = ? ORDER BY date, rowid`).all(budget_id));
-      return write_trilium_budget(list_lines(database, budget_id), transactions);
+      const budget = database.prepare("SELECT name FROM budgets WHERE id = ?").get(budget_id) as { name: string } | undefined;
+      if (!budget) throw new Error(`No budget ${budget_id}`);
+      return write_budget_json(budget.name, list_lines(database, budget_id), all_transactions(database, budget_id));
     },
+
+    // Every transaction of a budget as CSV, each line named by its path.
+    export_budget_transactions_csv: (database: SqlDatabase, budget_id: string): string =>
+      write_transactions_csv(list_lines(database, budget_id), all_transactions(database, budget_id)),
+
+    // Rows of a CSV file added to a budget as transactions; rows without a day are left out.
+    import_budget_transactions_csv: (database: SqlDatabase, budget_id: string, text: string): { transactions: number; skipped: number } =>
+      in_transaction(database, () => {
+        check_budget(database, budget_id);
+        const read = read_transactions_csv(text, budget_id, list_lines(database, budget_id), new_id);
+        for (const transaction of read.transactions) insert_transaction(database, { ...transaction, income: amount_of(database, transaction.income), expense: amount_of(database, transaction.expense) });
+        return { transactions: read.transactions.length, skipped: read.skipped };
+      }),
 
     // ── History ──
 
@@ -306,7 +324,7 @@ export const budget_feature = define_feature({
     import_budget: (database: SqlDatabase, name: string, text: string): ImportedBudget =>
       in_transaction(database, () => {
         const id = add_budget(database, name);
-        const read = read_trilium_budget(text, id, new_id);
+        const read = read_budget_json(text, id, new_id);
         for (const line of read.lines) insert_line(database, { ...line, income: amount_of(database, line.income), expense: amount_of(database, line.expense) });
         for (const transaction of read.transactions) insert_transaction(database, { ...transaction, income: amount_of(database, transaction.income), expense: amount_of(database, transaction.expense) });
         return { id, lines: read.lines.length, transactions: read.transactions.length, skipped: read.skipped };
