@@ -134,8 +134,9 @@ describe("transaction form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Lunch" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Lunch" });
     fireEvent.change(within(dialog).getByRole("textbox", { name: "Description" }), { target: { value: "Team lunch" } });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Notes" }), { target: { value: "With the new starters." } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(store.list_budget_transactions("main", "2026-08")[0]).toMatchObject({ description: "Team lunch", expense: 12 }));
+    await waitFor(() => expect(store.list_budget_transactions("main", "2026-08")[0]).toMatchObject({ description: "Team lunch", expense: 12, notes: "With the new starters." }));
   });
 });
 

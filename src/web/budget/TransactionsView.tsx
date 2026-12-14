@@ -43,8 +43,8 @@ function transaction_views(lines: BudgetLine[], money: Money) {
 async function save(budget_id: string, row: BudgetTransaction, changes: Partial<BudgetTransaction>, adding: boolean): Promise<void> {
   if (!adding) return calls().update_budget_transaction(row.id, changes);
   const id = await calls().add_budget_transaction(budget_id, row.date);
-  const { description, income, expense, line_id } = row;
-  await calls().update_budget_transaction(id, { description, income, expense, line_id });
+  const { description, income, expense, line_id, notes } = row;
+  await calls().update_budget_transaction(id, { description, income, expense, line_id, notes });
 }
 
 const name_of = (transaction: BudgetTransaction): string => transaction.description || "Transaction";
@@ -58,7 +58,7 @@ function Ledger({ budget, money, settings }: BudgetContext) {
   const { columns, form } = useMemo(() => transaction_views(plan.data?.lines ?? [], money), [plan.data, money]);
 
   // A new transaction lands in the month on screen: today in this month, else the month's first day.
-  const new_row = (): BudgetTransaction => ({ id: "", budget_id: budget.id, date: month === this_month() ? today() : `${month}-01`, description: "", income: 0, expense: 0, line_id: null });
+  const new_row = (): BudgetTransaction => ({ id: "", budget_id: budget.id, date: month === this_month() ? today() : `${month}-01`, description: "", income: 0, expense: 0, line_id: null, notes: "" });
 
   return (
     <div className="stack">

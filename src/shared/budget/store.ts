@@ -82,7 +82,7 @@ function amount_of(database: SqlDatabase, value: unknown): number {
 // ── Reading ──────────────────────────────────────────────────────────────────
 
 const line_columns = "id, budget_id, parent_id, position, title, income, expense, notes";
-const transaction_columns = "id, budget_id, date, description, income, expense, line_id";
+const transaction_columns = "id, budget_id, date, description, income, expense, line_id, notes";
 
 function plain<Row>(rows: unknown[]): Row[] {
   return rows.map((row) => ({ ...(row as object) }) as Row);
@@ -134,8 +134,8 @@ function insert_line(database: SqlDatabase, line: BudgetLine): void {
 }
 
 function insert_transaction(database: SqlDatabase, transaction: BudgetTransaction): void {
-  database.prepare(`INSERT INTO budget_transactions (${transaction_columns}) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-    .run(transaction.id, transaction.budget_id, transaction.date, transaction.description, transaction.income, transaction.expense, transaction.line_id);
+  database.prepare(`INSERT INTO budget_transactions (${transaction_columns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(transaction.id, transaction.budget_id, transaction.date, transaction.description, transaction.income, transaction.expense, transaction.line_id, transaction.notes);
 }
 
 function add_budget(database: SqlDatabase, name: string): string {
@@ -183,6 +183,8 @@ export const budget_feature = define_feature({
     );
     CREATE INDEX budget_transactions_by_date ON budget_transactions (budget_id, date);
     INSERT INTO budgets (id, name, position) VALUES ('main', 'Budget', 0);`,
+    // Written by entity_migration from the transaction's definition gaining notes.
+    `ALTER TABLE budget_transactions ADD COLUMN notes TEXT NOT NULL DEFAULT '';`,
   ],
   tables: [
     { name: "budgets", key_columns: ["id"] },

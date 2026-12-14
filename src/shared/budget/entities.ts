@@ -24,6 +24,7 @@ export const transaction_entity = define_entity({
     income: { type: "money", places, hint: "What came in." },
     expense: { type: "money", places, hint: "What went out." },
     line_id: { type: "link", to: "budget_lines", nullable: true, label: "Line", hint: "The line it is charged to, or null for unbudgeted." },
+    notes: { type: "markdown", hint: "More about it, such as what was bought." },
   },
   add_with: ["budget_id", "date"],
   order: "date, rowid",

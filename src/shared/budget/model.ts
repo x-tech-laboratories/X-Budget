@@ -42,6 +42,7 @@ export interface BudgetTransaction extends Amounts {
   description: string;
   // The line it is charged to; null, or a line since deleted, leaves it unbudgeted.
   line_id: string | null;
+  notes: string;
 }
 
 export interface LineTotals extends Amounts {

@@ -153,7 +153,7 @@ describe("import and export", () => {
     methods.update_budget_line(housing, { title: "Housing" });
     const rent = methods.add_budget_line("main", housing);
     methods.update_budget_line(rent, { title: "Rent", expense: 1200 });
-    methods.update_budget_transaction(methods.add_budget_transaction("main", "2026-08-01"), { expense: 1200, line_id: rent });
+    methods.update_budget_transaction(methods.add_budget_transaction("main", "2026-08-01"), { expense: 1200, line_id: rent, notes: "Paid by transfer." });
 
     const exported = JSON.parse(methods.export_budget("main"));
     expect(exported.rows[0]).toMatchObject({ title: "Housing", children: [{ title: "Rent", expense: 1200, children: [] }] });
@@ -161,6 +161,7 @@ describe("import and export", () => {
 
     const copy = methods.import_budget("Copy", JSON.stringify(exported));
     expect(methods.get_budget_report(copy.id, "2026-08")).toMatchObject({ on_budget_expense: 1200, off_budget_expense: 0 });
+    expect(methods.list_budget_transactions(copy.id, "2026-08")[0]!.notes).toBe("Paid by transfer.");
     expect(() => methods.import_budget("Bad", "{ nope")).toThrow("not valid JSON");
     expect(() => methods.import_budget("Bad", '{"rows": 5}')).toThrow('"rows" list');
     expect(methods.import_budget("Rows", '[{"title": "Solo", "expense": 5}]')).toMatchObject({ lines: 1, transactions: 0 });
