@@ -7,7 +7,7 @@ function line(id: string, parent_id: string | null, position: number, title: str
 }
 
 function spent(id: string, date: string, expense: number, line_id: string | null, income = 0): BudgetTransaction {
-  return { id, budget_id: "main", date, description: id, income, expense, line_id };
+  return { id, budget_id: "main", date, description: id, income, expense, line_id, notes: "" };
 }
 
 // Housing holds Rent and Power; Salary stands alone.

@@ -83,6 +83,7 @@ export function read_trilium_budget(text: string, budget_id: string, new_id: () 
       date: entry!.date as string,
       description: text_of(entry?.description),
       line_id: line_ids.get(text_of(entry?.rowId)) ?? null,
+      notes: text_of(entry?.notes),
       ...amounts_of(entry),
     }));
   return { lines, transactions, skipped: listed.length - transactions.length };
@@ -100,6 +101,7 @@ export function write_trilium_budget(lines: BudgetLine[], transactions: BudgetTr
     children: node.children.map(row_of),
   });
   const rows = line_tree(lines).map(row_of);
-  const written = transactions.map(({ id, date, description, income, expense, line_id }) => ({ id, date, description, income, expense, rowId: line_id }));
+  // Notes go only where there are some, so a file stays as the add-on writes it.
+  const written = transactions.map(({ id, date, description, income, expense, line_id, notes }) => ({ id, date, description, income, expense, rowId: line_id, ...(notes ? { notes } : {}) }));
   return JSON.stringify({ rows, transactions: written }, null, 4);
 }
