@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 
 import { app } from "../src/app.ts";
+import { transaction_entity } from "../src/shared/budget/entities.ts";
 
 function open_methods() {
   const database = new DatabaseSync(":memory:");
@@ -84,6 +85,12 @@ describe("lines", () => {
 });
 
 describe("transactions", () => {
+  it("are defined by an entity that adopts their table as it is", () => {
+    const database = new DatabaseSync(":memory:");
+    app.open_store(database);
+    expect(transaction_entity.schema_problems(database)).toEqual([]);
+  });
+
   it("lists one month by day and never takes a date that is not a day", () => {
     const methods = open_methods();
     const late = methods.add_budget_transaction("main", "2026-08-31");
