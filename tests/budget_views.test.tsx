@@ -91,7 +91,7 @@ describe("plan", () => {
 });
 
 describe("transactions", () => {
-  it("adds a transaction to the month on screen and charges it to a line by its path", async () => {
+  it("adds a transaction from its form to the month on screen, charged to a line picked by its path", async () => {
     const store = fake_page();
     const housing = store.add_budget_line("main", null);
     store.update_budget_line(housing, { title: "Housing" });
@@ -101,11 +101,11 @@ describe("transactions", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Previous month" }));
     fireEvent.click(await screen.findByRole("button", { name: "Add transaction" }));
-    await waitFor(() => expect(store.list_budget_transactions("main", "2026-07").map((transaction) => transaction.date)).toEqual(["2026-07-01"]));
-
-    const line = await screen.findByRole("combobox", { name: "Transaction line" });
+    const dialog = await screen.findByRole("dialog", { name: "Add transaction" });
+    const line = within(dialog).getByRole("combobox", { name: "Line" });
     fireEvent.change(line, { target: { value: rent } });
-    await waitFor(() => expect(store.list_budget_transactions("main", "2026-07")[0]!.line_id).toBe(rent));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(store.list_budget_transactions("main", "2026-07").map((transaction) => [transaction.date, transaction.line_id])).toEqual([["2026-07-01", rent]]));
     expect(within(line).getByRole("option", { name: /Housing › Rent/ })).toBeTruthy();
   });
 
@@ -117,8 +117,25 @@ describe("transactions", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "This month" }));
     fireEvent.click(await screen.findByRole("button", { name: "Add transaction" }));
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Add transaction" })).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(store.list_budget_transactions("main", "2026-08").map((transaction) => transaction.date)).toEqual(["2026-08-01", "2026-08-15"]));
     expect(screen.getByText("Balance", { selector: ".tile-label" }).parentElement!.textContent).toContain("$3,000.00");
+  });
+});
+
+describe("transaction form", () => {
+  it("shows a transaction as text and changes it in its form", async () => {
+    const store = fake_page();
+    const lunch = store.add_budget_transaction("main", "2026-08-02");
+    store.update_budget_transaction(lunch, { description: "Lunch", expense: 12 });
+    show(<TransactionsView />);
+
+    expect(await screen.findByRole("cell", { name: "Lunch" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Lunch" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit Lunch" });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Description" }), { target: { value: "Team lunch" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(store.list_budget_transactions("main", "2026-08")[0]).toMatchObject({ description: "Team lunch", expense: 12 }));
   });
 });
 
