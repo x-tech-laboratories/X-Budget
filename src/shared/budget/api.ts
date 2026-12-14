@@ -4,7 +4,7 @@
 
 import type { JsonSchema, MethodSpec } from "@x-tech-laboratories/x-app/api_spec";
 
-import { amount, budget_id, day, id_of, json_file, month, text } from "../api_schemas.ts";
+import { amount, budget_id, id_of, json_file, month, text } from "../api_schemas.ts";
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
 
@@ -16,18 +16,6 @@ const line_changes: JsonSchema = {
     income: { ...amount, description: "What the line expects to come in each month." },
     expense: { ...amount, description: "What the line expects to go out each month." },
     notes: text("A note on the line."),
-  },
-};
-
-const transaction_changes: JsonSchema = {
-  type: "object",
-  description: "Only the fields given change; a date that is not a day is ignored.",
-  properties: {
-    date: day,
-    description: text("What moved, such as August rent."),
-    income: { ...amount, description: "What came in." },
-    expense: { ...amount, description: "What went out." },
-    line_id: { type: ["string", "null"], description: "The line it is charged to, or null for unbudgeted." },
   },
 };
 
@@ -71,15 +59,6 @@ export const budget_api = {
     description: "Lists one month's transactions of a budget, by day.",
     params: [{ name: "budget_id", schema: budget_id }, { name: "month", schema: month }],
   },
-  add_budget_transaction: {
-    description: "Adds an empty transaction on a day; set its amounts and line with update_budget_transaction. Gives back its id.",
-    params: [{ name: "budget_id", schema: budget_id }, { name: "date", schema: day }],
-  },
-  update_budget_transaction: {
-    description: "Changes a transaction's day, description, amounts or line.",
-    params: [{ name: "id", schema: id_of("transaction") }, { name: "changes", schema: transaction_changes }],
-  },
-  delete_budget_transaction: { description: "Deletes a transaction.", params: [{ name: "id", schema: id_of("transaction") }] },
 
   get_budget_report: {
     description:

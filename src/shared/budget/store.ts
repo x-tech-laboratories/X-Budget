@@ -4,7 +4,7 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { define_feature } from "@x-tech-laboratories/x-app/app/define";
-import { is_day, is_month, shift_month } from "@x-tech-laboratories/x-app/dates";
+import { is_month, shift_month } from "@x-tech-laboratories/x-app/dates";
 import { round_money } from "@x-tech-laboratories/x-app/money";
 import { read_setting, settings_of } from "@x-tech-laboratories/x-app/settings";
 import { in_transaction, type SqlDatabase, type SqlValue } from "@x-tech-laboratories/x-app/sql";
@@ -28,6 +28,7 @@ import {
 } from "./model.ts";
 import { budget_setting_defaults } from "../settings.ts";
 import { budget_api } from "./api.ts";
+import { transaction_entity } from "./entities.ts";
 import { budget_histories, line_history, list_recent_versions, transaction_history, type BudgetVersion, type LineVersion, type TransactionVersion } from "./history.ts";
 import { read_trilium_budget, write_trilium_budget } from "./trilium.ts";
 
@@ -52,7 +53,6 @@ export interface BudgetReport extends MonthlyReport {
 
 export type LineChanges = Partial<Pick<BudgetLine, "title" | "income" | "expense" | "notes">>;
 
-export type TransactionChanges = Partial<Pick<BudgetTransaction, "date" | "description" | "income" | "expense" | "line_id">>;
 
 export interface ImportedBudget {
   id: string;
@@ -187,11 +187,14 @@ export const budget_feature = define_feature({
   tables: [
     { name: "budgets", key_columns: ["id"] },
     { name: "budget_lines", key_columns: ["id"] },
-    { name: "budget_transactions", key_columns: ["id"] },
+    transaction_entity.synced_table,
   ],
   histories: budget_histories,
-  api: budget_api,
+  api: { ...transaction_entity.api, ...budget_api },
   methods: {
+    // Adding, changing and deleting a transaction; the budget's own list below takes a month.
+    ...transaction_entity.methods,
+
     list_budgets: (database: SqlDatabase): BudgetSummary[] =>
       plain<BudgetSummary>(
         database.prepare(`SELECT id, name, position,
@@ -266,29 +269,6 @@ export const budget_feature = define_feature({
 
     list_budget_transactions: (database: SqlDatabase, budget_id: string, month: string): BudgetTransaction[] =>
       list_transactions_between(database, budget_id, check_month(month), month),
-
-    add_budget_transaction: (database: SqlDatabase, budget_id: string, date: string): string => {
-      check_budget(database, budget_id);
-      if (!is_day(date)) throw new Error(`Not a day: ${String(date)}`);
-      const id = new_id();
-      insert_transaction(database, { id, budget_id, date, description: "", income: 0, expense: 0, line_id: null });
-      return id;
-    },
-
-    // A date that is not a day is ignored, so a transaction never drops out of every month.
-    update_budget_transaction: (database: SqlDatabase, id: string, changes: TransactionChanges): void => {
-      update_columns(database, "budget_transactions", id, {
-        date: is_day(changes.date) ? changes.date : undefined,
-        description: typeof changes.description === "string" ? changes.description : undefined,
-        income: changes.income === undefined ? undefined : amount_of(database, changes.income),
-        expense: changes.expense === undefined ? undefined : amount_of(database, changes.expense),
-        line_id: changes.line_id === undefined ? undefined : changes.line_id || null,
-      });
-    },
-
-    delete_budget_transaction: (database: SqlDatabase, id: string): void => {
-      database.prepare("DELETE FROM budget_transactions WHERE id = ?").run(id);
-    },
 
     // The month measured against the plan under the parent rule set, and the months before it for the trend.
     get_budget_report: (database: SqlDatabase, budget_id: string, month: string): BudgetReport => {

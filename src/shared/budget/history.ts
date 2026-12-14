@@ -7,11 +7,11 @@ import { create_history, type Version } from "@x-tech-laboratories/x-app/history
 import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import type { BudgetLine, BudgetTransaction } from "./model.ts";
+import { transaction_entity } from "./entities.ts";
 
 // ── Rows ─────────────────────────────────────────────────────────────────────
 
 const line_columns = ["id", "budget_id", "parent_id", "position", "title", "income", "expense", "notes"] as const;
-const transaction_columns = ["id", "budget_id", "date", "description", "income", "expense", "line_id"] as const;
 
 function read_row<Row>(database: SqlDatabase, table: string, columns: readonly string[], id: string): Row | null {
   const row = database.prepare(`SELECT ${columns.join(", ")} FROM ${table} WHERE id = ?`).get(id);
@@ -35,13 +35,8 @@ export const line_history = create_history<BudgetLine>({
   parent_of: (line) => line.parent_id,
 });
 
-export const transaction_history = create_history<BudgetTransaction>({
-  name: "budget_transaction",
-  item_table: "budget_transactions",
-  watches: [{ table: "budget_transactions", item_columns: ["id"] }],
-  read: (database, id) => read_row(database, "budget_transactions", transaction_columns, id),
-  apply: (database, _id, transaction) => write_row(database, "budget_transactions", transaction_columns, { ...transaction }),
-});
+// Made from the transaction's definition (see entities.ts).
+export const transaction_history = transaction_entity.history!;
 
 export const budget_histories = [line_history, transaction_history];
 
