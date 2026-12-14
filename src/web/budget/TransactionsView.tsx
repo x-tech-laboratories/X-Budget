@@ -27,12 +27,14 @@ import { open_versions } from "./HistoryView.tsx";
 function transaction_columns(lines: BudgetLine[], money: Money) {
   return entity_columns<BudgetTransaction>(transaction_entity, {
     fields: {
+      // Sized to their contents, so the row's actions stay in view beside the steppers.
+      date: { width: 150 },
       income: { step: money.step },
       expense: { step: money.step },
       // A line deleted since shows as unbudgeted, as the report counts it.
       line_id: { id: "line", tree: lines.map((line) => ({ ...line, name: line_title(line) })), placeholder: "Unbudgeted" },
     },
-    after: { expense: [{ kind: "computed", id: "balance", label: "Balance", align: "right", text: (row) => money.format(row.income - row.expense) }] },
+    after: { expense: [{ kind: "computed", id: "balance", label: "Balance", align: "right", width: 80, text: (row) => money.format(row.income - row.expense) }] },
   });
 }
 
