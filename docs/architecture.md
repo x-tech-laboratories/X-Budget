@@ -46,7 +46,7 @@ device changed something.
   months before it.
 - `store.ts`: the tables and the calls the page makes. Lines keep `parent_id` and `position`, so X-App `web/tree`
   nests them and works out moves. Totals are never stored; only what was typed is, rounded to the decimal places set.
-- `trilium.ts`: the Trilium Budget add-on's JSON, read into a new budget and written back.
+- `files.ts`: a whole budget as JSON, read into a new budget and written back, and its transactions as CSV.
 - `history.ts`: the versions kept of lines and transactions (see History below).
 - `api.ts`: what each call does and takes, for other programs (see API and MCP below).
 

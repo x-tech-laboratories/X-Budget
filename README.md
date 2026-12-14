@@ -19,8 +19,7 @@ whenever it can be reached.
 - **History:** every change to a line or transaction, on every device, any version restorable and a deleted line
   brought back with the lines deleted along with it.
 
-Keep as many budgets as you like, each with its own plan and transactions. X-Budget is a port of the Trilium Budget
-add-on and reads and writes its JSON, so a budget moves between the two.
+Keep as many budgets as you like, each with its own plan and transactions.
 
 ## Running it
 
@@ -108,11 +107,12 @@ account** as a bearer header: `POST /api/call/<method>` with the arguments as a 
 `GET /api/openapi.json` describing every call, and `/api/mcp` for MCP clients over streamable HTTP. Amounts are in the
 currency set under Settings, days such as `2026-11-10` and months such as `2026-11`.
 
-## Moving from Trilium
+## Files
 
-Export a budget note from the Trilium Budget add-on with **Export JSON**, then in X-Budget open **Settings → Plan →
-Budgets → Import JSON…**. The file becomes a new budget named after it; nothing already here is replaced. Files from
-before the add-on's 2.0, with one `amount` per row, read that amount as the expense.
+Under **Settings → Plan → Budgets**, **Export JSON** saves a whole budget (lines and transactions) and **Import JSON…**
+reads one back as a new budget named after the file; nothing already here is replaced. **Export CSV** saves a budget's
+transactions with the columns `date`, `description`, `income`, `expense`, `line` (its path, such as `Housing / Rent`)
+and `notes`; **Import CSV…** adds a file's rows to that budget, needing only `date`.
 
 ## Releases
 
@@ -147,7 +147,7 @@ src/
   main/      index.ts, which runs the base's desktop window
   preload/   index.ts, which runs the base's preload
   web/       the React page: main.tsx, pages.tsx, budget/ for Plan, Transactions, Report and History, settings/money.tsx
-  shared/    budget/ with its rules, store, history, API and the Trilium file format, and api_schemas.ts
+  shared/    budget/ with its rules, store, history, API and its JSON and CSV files, and api_schemas.ts
 tests/       one *.test.ts per behaviour
 docs/        architecture.md
 android/     the Capacitor project, made by x-app-android and not kept in git

@@ -59,4 +59,32 @@ describe("settings", () => {
 
     await waitFor(() => expect(calls.import_budget).toHaveBeenCalledWith("Holiday", '{"lines":[]}'));
   });
+
+  it("adds a CSV file's rows to the budget it was picked for", async () => {
+    const calls = fake_calls({ locale: "en-US", decimals: 0 }) as unknown as Record<string, ReturnType<typeof vi.fn>>;
+    calls.import_budget_transactions_csv = vi.fn(async () => ({ transactions: 2, skipped: 1 }));
+    set_page_api({ host: "web", calls: calls as unknown as Client<BudgetMethods>, device: null, backups: null, on_change: () => () => undefined });
+    render(<SettingsView pages={{ app, pages, general_settings: money_settings }} />);
+
+    const picker = await screen.findByLabelText<HTMLInputElement>("Transactions for Budget");
+    fireEvent.change(picker, { target: { files: [new File(["date\n2026-09-01"], "bank.csv")] } });
+
+    await waitFor(() => expect(calls.import_budget_transactions_csv).toHaveBeenCalledWith("main", "date\n2026-09-01"));
+  });
+
+  it("saves a budget as JSON or its transactions as CSV", async () => {
+    const calls = fake_calls({ locale: "en-US", decimals: 0 }) as unknown as Record<string, ReturnType<typeof vi.fn>>;
+    calls.export_budget = vi.fn(async () => "{}");
+    calls.export_budget_transactions_csv = vi.fn(async () => "date");
+    const made = vi.fn(() => "blob:budget");
+    Object.assign(URL, { createObjectURL: made, revokeObjectURL: vi.fn() });
+    set_page_api({ host: "web", calls: calls as unknown as Client<BudgetMethods>, device: null, backups: null, on_change: () => () => undefined });
+    render(<SettingsView pages={{ app, pages, general_settings: money_settings }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Export JSON" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(made).toHaveBeenCalledTimes(2));
+    expect(calls.export_budget).toHaveBeenCalledWith("main");
+    expect(calls.export_budget_transactions_csv).toHaveBeenCalledWith("main");
+  });
 });

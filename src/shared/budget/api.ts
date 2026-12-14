@@ -67,12 +67,20 @@ export const budget_api = {
   },
 
   export_budget: {
-    description: "Gives a budget as the Trilium Budget add-on's JSON: nested rows and the transactions naming their row.",
+    description: 'Gives a whole budget as X-Budget\'s JSON: {format: "x-budget", version, name, lines, transactions}, lines nesting by parent_id and transactions naming their line_id.',
     params: [{ name: "budget_id", schema: budget_id }],
   },
   import_budget: {
-    description: "Reads a Trilium Budget add-on file, or one export_budget gave, into a new budget. Gives back its id and how many lines and transactions came in.",
+    description: "Reads a file export_budget gave into a new budget. Gives back its id and how many lines and transactions came in.",
     params: [{ name: "name", schema: text("The new budget's name.") }, { name: "text", schema: json_file }],
+  },
+  export_budget_transactions_csv: {
+    description: "Gives every transaction of a budget as CSV with the columns date, description, income, expense, line (the line's path, such as Housing / Rent) and notes.",
+    params: [{ name: "budget_id", schema: budget_id }],
+  },
+  import_budget_transactions_csv: {
+    description: "Adds the rows of a CSV file to a budget as transactions, by the columns export_budget_transactions_csv gives; only date is needed, a line path naming no line leaves the row unbudgeted, and rows without a day are left out. Gives back how many came in and how many were left out.",
+    params: [{ name: "budget_id", schema: budget_id }, { name: "text", schema: text("The CSV file's text.") }],
   },
 
   list_line_versions: { description: "Lists every version of one line, newest first, deleted ones included.", params: [{ name: "line_id", schema: id_of("line") }] },
