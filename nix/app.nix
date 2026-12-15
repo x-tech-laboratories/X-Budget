@@ -9,6 +9,8 @@
   desktop_comment = "Budgets, monthly transactions and reports";
   desktop_categories = [ "Office" "Finance" ];
   port = 7740;
+  # The daemon's libp2p sync port, TCP and UDP, which the module's syncPort defaults to and openFirewall opens.
+  sync_port = 27741;
   database_file = "budget.db";
   sync_example = "https://budget.example.org/api/";
 }

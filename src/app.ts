@@ -25,7 +25,7 @@ export const app = define_app({
   data_name: "budgets",
   database_file: "budget.db",
   backup_prefix: "budget",
-  ports: { server: 7740, peer: 7741 },
+  ports: { server: 7740, peer: 27741 },
   server_example: "https://budget.example.org",
   features: [budget_feature],
   settings: settings_of(money_setting_defaults),
