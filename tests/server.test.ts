@@ -22,7 +22,7 @@ import { app } from "../src/app.ts";
 let server: FastifyInstance;
 let cookie = "";
 
-// A made-up password for the throwaway admin these tests sign in as.
+// A made-up password for the throwaway owner these tests sign in as.
 const test_password = "budget test password";
 
 afterEach(async () => {
@@ -32,7 +32,7 @@ afterEach(async () => {
 async function start(): Promise<void> {
   const database = new DatabaseSync(":memory:");
   app.open_store(database);
-  const accounts = new AccountStore({ database: new DatabaseSync(":memory:"), app_name: "X-Budget", declared: new Map([["admin", hash_password(test_password)]]) });
+  const accounts = new AccountStore({ database: new DatabaseSync(":memory:"), app_name: "X-Budget", owner_password: { hash: hash_password(test_password), identity: "admin" } });
   const sync = create_sync_peer({
     app: "x-budget",
     engine: app.sync_engine,
@@ -42,7 +42,7 @@ async function start(): Promise<void> {
   });
   const backups = { list_backups: vi.fn(async () => []), create_backup: vi.fn(), restore_backup: vi.fn(), remove_backup: vi.fn(), get_backup_schedule: vi.fn(), set_backup_schedule: vi.fn() };
   server = await build_server(app, { database: () => database, accounts, web_folder: "/nonexistent", sync, changes: new EventStream(), backup_methods: backups });
-  const signed_in = await server.inject({ method: "POST", url: "/api/login", payload: { name: "admin", password: test_password } });
+  const signed_in = await server.inject({ method: "POST", url: "/api/login", payload: { password: test_password } });
   cookie = signed_in.cookies.map((each) => `${each.name}=${each.value}`).join("; ");
 }
 
