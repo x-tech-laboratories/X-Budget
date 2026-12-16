@@ -181,6 +181,7 @@ function PlanTable({ budget, money, settings }: BudgetContext) {
       {(loaded) => {
         const parents = parent_ids(line_tree(loaded.lines));
         const expanded = parents.filter((id) => !collapsed.includes(id));
+        const add_button = <button type="button" className="accent solid" onClick={() => add_line(null)}>Add line</button>;
         return (
           <div className="stack">
             <p className="muted">{mode_hints[loaded.mode]}</p>
@@ -189,15 +190,20 @@ function PlanTable({ budget, money, settings }: BudgetContext) {
               <Tile label="Planned spending" value={money.format(loaded.total.expense)} />
               <Tile label="Planned balance" value={money.format(loaded.total.balance)} tone={loaded.total.balance < 0 ? "bad" : "good"} />
             </Tiles>
-            <Toolbar>
-              <button type="button" className="accent solid" onClick={() => add_line(null)}>Add line</button>
-              <button type="button" disabled={collapsed.length === 0} onClick={() => set_collapsed([])}>Expand all</button>
-              <button type="button" disabled={expanded.length === 0} onClick={() => set_collapsed(parents)}>Collapse all</button>
-            </Toolbar>
             {loaded.lines.length === 0 ? (
-              <p className="muted">No lines yet. Add one for each income and each expense you plan, and nest them as you like.</p>
+              <>
+                <Toolbar>{add_button}</Toolbar>
+                <p className="muted">No lines yet. Add one for each income and each expense you plan, and nest them as you like.</p>
+              </>
             ) : (
               <DataTable
+                tools={
+                  <>
+                    {add_button}
+                    <button type="button" disabled={collapsed.length === 0} onClick={() => set_collapsed([])}>Expand all</button>
+                    <button type="button" disabled={expanded.length === 0} onClick={() => set_collapsed(parents)}>Collapse all</button>
+                  </>
+                }
                 caption={`${budget.name} plan`}
                 columns={columns}
                 rows={plan_rows(loaded, money)}
