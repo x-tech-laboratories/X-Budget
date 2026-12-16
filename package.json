@@ -27,8 +27,8 @@
     "dist": "npm run build:desktop && electron-builder --linux --publish never --config config/electron-builder.mjs"
   },
   "dependencies": {
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.6.3",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
     "@fastify/formbody": "^9.0.2",
@@ -38,14 +38,14 @@
     "@peculiar/x509": "^3.1.0",
     "@sqlite.org/sqlite-wasm": "3.53.4-build2",
     "@x-tech-laboratories/halon": "^0.50.0",
-    "@x-tech-laboratories/x-app": "^0.193.1",
+    "@x-tech-laboratories/x-app": "^0.208.0",
     "fastify": "^5.12.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.6.3",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
     "@resvg/resvg-js": "^2.6.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
