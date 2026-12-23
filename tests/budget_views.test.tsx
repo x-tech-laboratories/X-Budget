@@ -134,7 +134,10 @@ describe("transaction form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Lunch" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Lunch" });
     fireEvent.change(within(dialog).getByRole("textbox", { name: "Description" }), { target: { value: "Team lunch" } });
-    fireEvent.change(within(dialog).getByRole("textbox", { name: "Notes" }), { target: { value: "With the new starters." } });
+    // Notes edit as formatted text since X-App 0.223, an editable box the editor reads back from its own paragraph.
+    const notes = await within(dialog).findByRole("textbox", { name: "Notes" });
+    notes.querySelector("p")!.textContent = "With the new starters.";
+    await waitFor(() => expect(within(dialog).getByRole("textbox", { name: "Notes" }).textContent).toBe("With the new starters."));
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(store.list_budget_transactions("main", "2026-08")[0]).toMatchObject({ description: "Team lunch", expense: 12, notes: "With the new starters." }));
   });
